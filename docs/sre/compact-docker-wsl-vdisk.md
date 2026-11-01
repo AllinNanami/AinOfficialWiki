@@ -91,6 +91,26 @@ Dismount-DiskImage -ImagePath "C:\Users\<用户名>\AppData\Local\Packages\...\L
 
 这种手动压缩的方案立即生效，能直接清理出那些被系统预占却未实际使用的存储区块。
 
+## 自动回收：启用 sparseVhd（推荐）
+
+手动压缩是一次性的，每次删完大文件都得重来一遍。较新的 WSL 版本支持把虚拟磁盘标记为**稀疏 VHD**，让它随内部文件的删除自动把空间还给宿主机。
+
+在 Windows 用户目录下创建或编辑 `C:\Users\<用户名>\.wslconfig`：
+
+```ini
+[experimental]
+sparseVhd=true
+```
+
+保存后执行 `wsl --shutdown` 关闭所有发行版，再次启动时 WSL 会自动把已有的 `.vhdx` 转为稀疏格式，并回收其中闲置的区块。此后在 Linux 内部删除文件，宿主机侧的 `.vhdx` 体积会随之自动缩小，不再需要手动 `compact`。
+
+注意事项：
+
+- 该选项位于 `[experimental]` 段，需要较新的 WSL 版本；设置后若未生效，先执行 `wsl --update` 升级。
+- 对于已经膨胀得很厉害的旧磁盘，建议仍先按上文手动压缩一次，再交给稀疏模式长期维持。
+- Docker Desktop 的 `docker_data.vhdx` 由 Docker 自行管理，是否应用该配置取决于 Docker 版本，必要时仍按上文手动压缩。
+
+
 ## 疑难排解
 
 ### “另一个程序正在使用此文件，进程无法访问”
@@ -142,4 +162,4 @@ Dismount-DiskImage -ImagePath "C:\Users\<用户名>\AppData\Local\Packages\...\L
 
 ## 总结
 
-不管是 Docker 还是本地 Linux 子系统，存储无法自动释放的原因都指向 `.vhdx` 文件的单向扩容机制。常规的系统内部删除指令对外部的物理磁盘配额没有任何作用。掌握 `diskpart` 或 `Optimize-VHD` 工具进行手动压缩，是应对这种设计特性的直接方法。定期检查这些虚拟磁盘文件并执行压缩，可以防止系统盘被空白数据填满，维持本地开发环境的正常运转。
+不管是 Docker 还是本地 Linux 子系统，存储无法自动释放的原因都指向 `.vhdx` 文件的单向扩容机制。常规的系统内部删除指令对外部的物理磁盘配额没有任何作用。掌握 `diskpart` 或 `Optimize-VHD` 工具进行手动压缩，是应对这种设计特性的直接方法；若能启用 `.wslconfig` 中的 `sparseVhd`，则可以让系统自动完成同样的回收，省去每次手动操作的麻烦。定期检查这些虚拟磁盘文件并执行压缩，可以防止系统盘被空白数据填满，维持本地开发环境的正常运转。
