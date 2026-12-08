@@ -516,7 +516,7 @@ export default defineConfig({
     ]
   },
 
-  // 全局 head：字体 CDN + 分析
+  // 全局 head：字体 CDN + 分析 + 广告
   head: [
     ['link', { rel: 'preconnect', href: 'https://cdn.jsdelivr.net', crossorigin: '' }],
     ['link', { rel: 'dns-prefetch', href: 'https://cdn.jsdelivr.net' }],
@@ -566,6 +566,22 @@ export default defineConfig({
         defer: '',
         src: 'https://analytics.hxcn.dev/script.js',
         'data-website-id': '208c2af4-46ee-4e91-9e14-8f77440c378d'
+      }
+    ],
+    [
+      'script',
+      {
+        defer: '',
+        src: 'https://analytics.hxcn.dev/recorder.js',
+        'data-website-id': '208c2af4-46ee-4e91-9e14-8f77440c378d'
+      }
+    ],
+    [
+      'script',
+      {
+        async: '',
+        src: 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6254419954300201',
+        crossorigin: 'anonymous'
       }
     ]
   ],
