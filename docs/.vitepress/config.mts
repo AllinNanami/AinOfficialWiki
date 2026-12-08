@@ -518,6 +518,7 @@ export default defineConfig({
 
   // 全局 head：字体 CDN + 分析 + 广告
   head: [
+    ['meta', { name: 'google-adsense-account', content: 'ca-pub-6254419954300201' }],
     ['link', { rel: 'preconnect', href: 'https://cdn.jsdelivr.net', crossorigin: '' }],
     ['link', { rel: 'dns-prefetch', href: 'https://cdn.jsdelivr.net' }],
     [
